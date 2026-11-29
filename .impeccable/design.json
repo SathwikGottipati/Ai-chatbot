@@ -1,0 +1,558 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-09T10:53:53.626626+00:00",
+  "title": "Design System: August Voice Support",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0120 264.34)",
+          "oklch(26% 0.0120 264.34)",
+          "oklch(38% 0.0120 264.34)",
+          "oklch(49% 0.0120 264.34)",
+          "oklch(61% 0.0120 264.34)",
+          "oklch(72% 0.0120 264.34)",
+          "oklch(84% 0.0120 264.34)",
+          "oklch(95% 0.0120 264.34)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "oklch(15% 0.0174 260.71)",
+          "oklch(26% 0.0174 260.71)",
+          "oklch(38% 0.0174 260.71)",
+          "oklch(49% 0.0174 260.71)",
+          "oklch(61% 0.0174 260.71)",
+          "oklch(72% 0.0174 260.71)",
+          "oklch(84% 0.0174 260.71)",
+          "oklch(95% 0.0174 260.71)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "tonalRamp": [
+          "oklch(15% 0.0058 264.53)",
+          "oklch(26% 0.0058 264.53)",
+          "oklch(38% 0.0058 264.53)",
+          "oklch(49% 0.0058 264.53)",
+          "oklch(61% 0.0058 264.53)",
+          "oklch(72% 0.0058 264.53)",
+          "oklch(84% 0.0058 264.53)",
+          "oklch(95% 0.0058 264.53)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.00)",
+          "oklch(26% 0.0000 0.00)",
+          "oklch(38% 0.0000 0.00)",
+          "oklch(49% 0.0000 0.00)",
+          "oklch(61% 0.0000 0.00)",
+          "oklch(72% 0.0000 0.00)",
+          "oklch(84% 0.0000 0.00)",
+          "oklch(95% 0.0000 0.00)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Accent Hover",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.00)",
+          "oklch(26% 0.0000 0.00)",
+          "oklch(38% 0.0000 0.00)",
+          "oklch(49% 0.0000 0.00)",
+          "oklch(61% 0.0000 0.00)",
+          "oklch(72% 0.0000 0.00)",
+          "oklch(84% 0.0000 0.00)",
+          "oklch(95% 0.0000 0.00)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.00)",
+          "oklch(26% 0.0000 0.00)",
+          "oklch(38% 0.0000 0.00)",
+          "oklch(49% 0.0000 0.00)",
+          "oklch(61% 0.0000 0.00)",
+          "oklch(72% 0.0000 0.00)",
+          "oklch(84% 0.0000 0.00)",
+          "oklch(95% 0.0000 0.00)"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft",
+        "tonalRamp": [
+          "oklch(15% 0.0029 264.54)",
+          "oklch(26% 0.0029 264.54)",
+          "oklch(38% 0.0029 264.54)",
+          "oklch(49% 0.0029 264.54)",
+          "oklch(61% 0.0029 264.54)",
+          "oklch(72% 0.0029 264.54)",
+          "oklch(84% 0.0029 264.54)",
+          "oklch(95% 0.0029 264.54)"
+        ]
+      },
+      "host": {
+        "role": "neutral",
+        "displayName": "Host",
+        "tonalRamp": [
+          "oklch(15% 0.0029 264.54)",
+          "oklch(26% 0.0029 264.54)",
+          "oklch(38% 0.0029 264.54)",
+          "oklch(49% 0.0029 264.54)",
+          "oklch(61% 0.0029 264.54)",
+          "oklch(72% 0.0029 264.54)",
+          "oklch(84% 0.0029 264.54)",
+          "oklch(95% 0.0029 264.54)"
+        ]
+      },
+      "bars": {
+        "role": "primary",
+        "displayName": "Bars",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.00)",
+          "oklch(26% 0.0000 0.00)",
+          "oklch(38% 0.0000 0.00)",
+          "oklch(49% 0.0000 0.00)",
+          "oklch(61% 0.0000 0.00)",
+          "oklch(72% 0.0000 0.00)",
+          "oklch(84% 0.0000 0.00)",
+          "oklch(95% 0.0000 0.00)"
+        ]
+      },
+      "bars-rest": {
+        "role": "neutral",
+        "displayName": "Bars Rest",
+        "tonalRamp": [
+          "oklch(15% 0.0054 106.51)",
+          "oklch(26% 0.0054 106.51)",
+          "oklch(38% 0.0054 106.51)",
+          "oklch(49% 0.0054 106.51)",
+          "oklch(61% 0.0054 106.51)",
+          "oklch(72% 0.0054 106.51)",
+          "oklch(84% 0.0054 106.51)",
+          "oklch(95% 0.0054 106.51)"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control",
+        "tonalRamp": [
+          "oklch(15% 0.0027 106.45)",
+          "oklch(26% 0.0027 106.45)",
+          "oklch(38% 0.0027 106.45)",
+          "oklch(49% 0.0027 106.45)",
+          "oklch(61% 0.0027 106.45)",
+          "oklch(72% 0.0027 106.45)",
+          "oklch(84% 0.0027 106.45)",
+          "oklch(95% 0.0027 106.45)"
+        ]
+      },
+      "control-hover": {
+        "role": "neutral",
+        "displayName": "Control Hover",
+        "tonalRamp": [
+          "oklch(15% 0.0040 106.48)",
+          "oklch(26% 0.0040 106.48)",
+          "oklch(38% 0.0040 106.48)",
+          "oklch(49% 0.0040 106.48)",
+          "oklch(61% 0.0040 106.48)",
+          "oklch(72% 0.0040 106.48)",
+          "oklch(84% 0.0040 106.48)",
+          "oklch(95% 0.0040 106.48)"
+        ]
+      },
+      "capsule": {
+        "role": "neutral",
+        "displayName": "Capsule",
+        "tonalRamp": [
+          "oklch(15% 0.0026 106.45)",
+          "oklch(26% 0.0026 106.45)",
+          "oklch(38% 0.0026 106.45)",
+          "oklch(49% 0.0026 106.45)",
+          "oklch(61% 0.0026 106.45)",
+          "oklch(72% 0.0026 106.45)",
+          "oklch(84% 0.0026 106.45)",
+          "oklch(95% 0.0026 106.45)"
+        ]
+      },
+      "capsule-border": {
+        "role": "neutral",
+        "displayName": "Capsule Border",
+        "tonalRamp": [
+          "oklch(15% 0.0040 106.48)",
+          "oklch(26% 0.0040 106.48)",
+          "oklch(38% 0.0040 106.48)",
+          "oklch(49% 0.0040 106.48)",
+          "oklch(61% 0.0040 106.48)",
+          "oklch(72% 0.0040 106.48)",
+          "oklch(84% 0.0040 106.48)",
+          "oklch(95% 0.0040 106.48)"
+        ]
+      },
+      "call-end": {
+        "role": "secondary",
+        "displayName": "Call End",
+        "tonalRamp": [
+          "oklch(15% 0.1783 28.70)",
+          "oklch(26% 0.1783 28.70)",
+          "oklch(38% 0.1783 28.70)",
+          "oklch(49% 0.1783 28.70)",
+          "oklch(61% 0.1783 28.70)",
+          "oklch(72% 0.1783 28.70)",
+          "oklch(84% 0.1783 28.70)",
+          "oklch(95% 0.1783 28.70)"
+        ]
+      },
+      "call-end-bg": {
+        "role": "secondary",
+        "displayName": "Call End Bg",
+        "tonalRamp": [
+          "oklch(15% 0.0210 24.79)",
+          "oklch(26% 0.0210 24.79)",
+          "oklch(38% 0.0210 24.79)",
+          "oklch(49% 0.0210 24.79)",
+          "oklch(61% 0.0210 24.79)",
+          "oklch(72% 0.0210 24.79)",
+          "oklch(84% 0.0210 24.79)",
+          "oklch(95% 0.0210 24.79)"
+        ]
+      },
+      "error": {
+        "role": "secondary",
+        "displayName": "Error",
+        "tonalRamp": [
+          "oklch(15% 0.0161 36.53)",
+          "oklch(26% 0.0161 36.53)",
+          "oklch(38% 0.0161 36.53)",
+          "oklch(49% 0.0161 36.53)",
+          "oklch(61% 0.0161 36.53)",
+          "oklch(72% 0.0161 36.53)",
+          "oklch(84% 0.0161 36.53)",
+          "oklch(95% 0.0161 36.53)"
+        ]
+      },
+      "error-ink": {
+        "role": "secondary",
+        "displayName": "Error Ink",
+        "tonalRamp": [
+          "oklch(15% 0.1292 35.61)",
+          "oklch(26% 0.1292 35.61)",
+          "oklch(38% 0.1292 35.61)",
+          "oklch(49% 0.1292 35.61)",
+          "oklch(61% 0.1292 35.61)",
+          "oklch(72% 0.1292 35.61)",
+          "oklch(84% 0.1292 35.61)",
+          "oklch(95% 0.1292 35.61)"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "tonalRamp": [
+          "oklch(15% 0.0105 261.79)",
+          "oklch(26% 0.0105 261.79)",
+          "oklch(38% 0.0105 261.79)",
+          "oklch(49% 0.0105 261.79)",
+          "oklch(61% 0.0105 261.79)",
+          "oklch(72% 0.0105 261.79)",
+          "oklch(84% 0.0105 261.79)",
+          "oklch(95% 0.0105 261.79)"
+        ]
+      },
+      "composer-border": {
+        "role": "neutral",
+        "displayName": "Composer Border",
+        "tonalRamp": [
+          "oklch(15% 0.0118 264.51)",
+          "oklch(26% 0.0118 264.51)",
+          "oklch(38% 0.0118 264.51)",
+          "oklch(49% 0.0118 264.51)",
+          "oklch(61% 0.0118 264.51)",
+          "oklch(72% 0.0118 264.51)",
+          "oklch(84% 0.0118 264.51)",
+          "oklch(95% 0.0118 264.51)"
+        ]
+      },
+      "composer-focus": {
+        "role": "secondary",
+        "displayName": "Composer Focus",
+        "tonalRamp": [
+          "oklch(15% 0.2209 265.42)",
+          "oklch(26% 0.2209 265.42)",
+          "oklch(38% 0.2209 265.42)",
+          "oklch(49% 0.2209 265.42)",
+          "oklch(61% 0.2209 265.42)",
+          "oklch(72% 0.2209 265.42)",
+          "oklch(84% 0.2209 265.42)",
+          "oklch(95% 0.2209 265.42)"
+        ]
+      },
+      "message-bg": {
+        "role": "secondary",
+        "displayName": "Message Bg",
+        "tonalRamp": [
+          "oklch(15% 0.0182 269.09)",
+          "oklch(26% 0.0182 269.09)",
+          "oklch(38% 0.0182 269.09)",
+          "oklch(49% 0.0182 269.09)",
+          "oklch(61% 0.0182 269.09)",
+          "oklch(72% 0.0182 269.09)",
+          "oklch(84% 0.0182 269.09)",
+          "oklch(95% 0.0182 269.09)"
+        ]
+      },
+      "message-ink": {
+        "role": "secondary",
+        "displayName": "Message Ink",
+        "tonalRamp": [
+          "oklch(15% 0.1168 264.98)",
+          "oklch(26% 0.1168 264.98)",
+          "oklch(38% 0.1168 264.98)",
+          "oklch(49% 0.1168 264.98)",
+          "oklch(61% 0.1168 264.98)",
+          "oklch(72% 0.1168 264.98)",
+          "oklch(84% 0.1168 264.98)",
+          "oklch(95% 0.1168 264.98)"
+        ]
+      },
+      "status": {
+        "role": "secondary",
+        "displayName": "Status",
+        "tonalRamp": [
+          "oklch(15% 0.0102 145.50)",
+          "oklch(26% 0.0102 145.50)",
+          "oklch(38% 0.0102 145.50)",
+          "oklch(49% 0.0102 145.50)",
+          "oklch(61% 0.0102 145.50)",
+          "oklch(72% 0.0102 145.50)",
+          "oklch(84% 0.0102 145.50)",
+          "oklch(95% 0.0102 145.50)"
+        ]
+      },
+      "status-ink": {
+        "role": "secondary",
+        "displayName": "Status Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0547 152.43)",
+          "oklch(26% 0.0547 152.43)",
+          "oklch(38% 0.0547 152.43)",
+          "oklch(49% 0.0547 152.43)",
+          "oklch(61% 0.0547 152.43)",
+          "oklch(72% 0.0547 152.43)",
+          "oklch(84% 0.0547 152.43)",
+          "oklch(95% 0.0547 152.43)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Voice invitation and live status."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Help and requests headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Common third-level headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Conversation messages."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Navigation and call controls."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Start-conversation action."
+      },
+      "metadata": {
+        "displayName": "Metadata",
+        "purpose": "Supporting information."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-frame",
+        "value": "0 12px 48px #17233d26, 0 2px 8px #17233d0c",
+        "purpose": "Separate the movable frame from its preview host."
+      },
+      {
+        "name": "launcher",
+        "value": "0 4px 14px #17171724",
+        "purpose": "Lift the draggable launcher."
+      }
+    ],
+    "motion": [
+      {
+        "name": "audio-height",
+        "value": "height 90ms linear",
+        "purpose": "Follow actual audio; removed by reduced-motion preference."
+      },
+      {
+        "name": "audio-color",
+        "value": "background-color 160ms ease",
+        "purpose": "Reflect live highlighted state; removed by reduced-motion preference."
+      },
+      {
+        "name": "typing",
+        "value": "blink 1.3s ease-in-out infinite",
+        "purpose": "Pending chat response; CSS animations disabled with reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-voice-container-min",
+        "value": "650px"
+      },
+      {
+        "name": "compact-nav-container-max",
+        "value": "380px"
+      },
+      {
+        "name": "short-viewport-height-max",
+        "value": "620px"
+      },
+      {
+        "name": "mobile-host-viewport-max",
+        "value": "600px"
+      },
+      {
+        "name": "narrow-content-viewport-max",
+        "value": "360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Submit or open support.",
+      "html": "<button class=\"ds-primary\">Open support</button>",
+      "css": ".ds-primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 14px;border-radius:7px;font-size:13px;font-weight:500;min-height:42px;cursor:pointer;font-family:\"DM Sans\",sans-serif;border:0;background:var(--accent,#171717);color:var(--surface,#fff)}.ds-primary:hover{background:var(--accent-hover,#353535)}.ds-primary:focus-visible{outline:2px solid var(--accent,#171717);outline-offset:3px;}.ds-primary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet alternative action.",
+      "html": "<button class=\"ds-secondary\">Back to chat</button>",
+      "css": ".ds-secondary{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 14px;border-radius:7px;font-size:13px;font-weight:500;min-height:42px;cursor:pointer;font-family:\"DM Sans\",sans-serif;border:1px solid #dbe0e9;background:var(--surface,#fff);color:var(--ink,#22252b)}.ds-secondary:hover{background:#f5f7fc}.ds-secondary:focus-visible{outline:2px solid var(--accent,#171717);outline-offset:3px;}"
+    },
+    {
+      "name": "Start conversation",
+      "kind": "button",
+      "refersTo": "start-conversation",
+      "description": "Explicit entry into microphone capture; preview is static.",
+      "html": "<button class=\"ds-start\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.91.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z\"/></svg>Start conversation</button>",
+      "css": ".ds-start{font-family:\"DM Sans\",sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 25px;border:0;border-radius:999px;background:#171717;color:white;font-size:14px;font-weight:500;cursor:pointer}.ds-start:hover{background:#333}.ds-start:focus-visible{outline:2px solid var(--accent,#171717);outline-offset:3px;}"
+    },
+    {
+      "name": "Support navigation",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Compact four-section navigation.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Support sections\"><button aria-current=\"page\">Voice</button><button>Chat</button><button>Help</button><button>Requests</button></nav>",
+      "css": ".ds-nav{font-family:\"DM Sans\",sans-serif;display:flex;gap:5px;padding:8px 18px;border-bottom:1px solid var(--line,#e7e9ed)}.ds-nav button{font:inherit;font-size:12px;min-height:34px;padding:8px 10px;border:0;border-radius:7px;background:none;color:var(--muted,#656b75);cursor:pointer}.ds-nav button:nth-child(3){margin-left:auto}.ds-nav button[aria-current]{background:#f0f0ee;color:var(--ink,#22252b);font-weight:600}.ds-nav button:hover{background:#f5f5f3}.ds-nav button:focus-visible{outline:2px solid var(--accent,#171717);outline-offset:3px;}"
+    },
+    {
+      "name": "Request field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Labeled request information.",
+      "html": "<label class=\"ds-field\">Summary<input placeholder=\"Briefly describe the issue\"></label>",
+      "css": ".ds-field{font-family:\"DM Sans\",sans-serif;display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:500;color:var(--ink,#22252b)}.ds-field input{font:inherit;font-size:12px;font-weight:400;padding:10px;border:1px solid #dce0e7;border-radius:6px;background:var(--surface,#fff);color:var(--ink,#22252b)}.ds-field input::placeholder{color:#737985}.ds-field input:focus-visible{outline:2px solid var(--accent,#171717);outline-offset:3px;}"
+    },
+    {
+      "name": "Request status",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "Text-bearing request state.",
+      "html": "<span class=\"ds-status\">Open</span>",
+      "css": ".ds-status{font-family:\"DM Sans\",sans-serif;display:inline-block;background:#edf3ed;color:#42634b;padding:4px 7px;border-radius:4px;font-size:9px}"
+    },
+    {
+      "name": "Floating frame",
+      "kind": "card",
+      "refersTo": "widget-frame",
+      "description": "Movable support container; preview illustrates the surface only.",
+      "html": "<section class=\"ds-frame\"><button class=\"ds-move\">Move</button><div class=\"ds-frame-body\">August support</div></section>",
+      "css": ".ds-frame{font-family:\"DM Sans\",sans-serif;background:white;border-radius:16px;overflow:hidden;box-shadow:0 12px 48px #17233d26,0 2px 8px #17233d0c}.ds-move{font:inherit;width:100%;min-height:32px;border:0;border-bottom:1px solid var(--line,#e7e9ed);background:#f5f6f8;color:var(--muted,#656b75);font-size:11px;cursor:grab}.ds-move:hover{color:var(--accent,#171717)}.ds-move:focus-visible{outline:2px solid var(--accent,#171717);outline-offset:3px;outline-offset:-3px}.ds-frame-body{padding:24px;color:var(--ink,#22252b);font-size:14px}"
+    },
+    {
+      "name": "Five resting bars",
+      "kind": "custom",
+      "refersTo": "voice-bars",
+      "description": "Static off-call silhouette; live app binds five bars to agent audio.",
+      "html": "<div class=\"ds-bars\" aria-hidden=\"true\"><span style=\"height:20%\"></span><span style=\"height:46%\"></span><span style=\"height:100%\"></span><span style=\"height:72%\"></span><span style=\"height:36%\"></span></div>",
+      "css": ".ds-bars{display:flex;align-items:center;justify-content:center;gap:12px;width:240px;height:142px}.ds-bars span{width:32px;border-radius:999px;background:#111}"
+    },
+    {
+      "name": "Call capsule",
+      "kind": "custom",
+      "refersTo": "call-controls",
+      "description": "Mute, transcript, and termination; static preview of connected controls.",
+      "html": "<div class=\"ds-call\" role=\"group\" aria-label=\"Call controls\"><button class=\"ds-call-icon\" aria-label=\"Mute microphone\" aria-pressed=\"false\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"2\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8\"/></svg></button><button class=\"ds-call-icon\" aria-label=\"Open conversation transcript\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/></svg></button><button class=\"ds-end\">End call</button></div>",
+      "css": ".ds-call{font-family:\"DM Sans\",sans-serif;display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #dededb;border-radius:999px;background:#fafaf8}.ds-call button{font:inherit;cursor:pointer;border:0}.ds-call-icon{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex-shrink:0;border-radius:50%;color:#404040;background:#f0f0ee}.ds-call-icon:hover{background:#e8e8e5}.ds-call-icon[aria-pressed=\"true\"]{color:#b22334;background:#f9e8ea}.ds-end{margin-left:auto;min-height:42px;padding:10px 17px;border-radius:999px;color:#b3261e;background:#fce9e7;font-size:12px!important;font-weight:600!important;white-space:nowrap}.ds-end:hover{color:#991e17;background:#f9dcd8}.ds-call button:focus-visible{outline:2px solid var(--accent,#171717);outline-offset:3px;}"
+    },
+    {
+      "name": "Chat composer",
+      "kind": "input",
+      "refersTo": "composer",
+      "description": "Text alternative with wrapper focus.",
+      "html": "<div class=\"ds-composer\"><textarea aria-label=\"Your message\" rows=\"2\" placeholder=\"Write a message…\"></textarea><div class=\"ds-compose-actions\"><button class=\"ds-switch\">Switch to voice</button><button class=\"ds-send\" aria-label=\"Send message\">↑</button></div></div>",
+      "css": ".ds-composer{font-family:\"DM Sans\",sans-serif;border:1px solid #d8dce4;border-radius:10px;padding:12px 12px 8px;background:white}.ds-composer:focus-within{outline:2px solid #244fdd;outline-offset:2px}.ds-composer textarea{font:inherit;font-size:13px;line-height:1.5;width:100%;min-height:38px;padding:0;resize:none;border:0;background:transparent;color:var(--ink,#22252b)}.ds-composer textarea:focus-visible{outline:none}.ds-compose-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;min-height:30px}.ds-compose-actions button{font:inherit;cursor:pointer;border:0}.ds-switch{font-size:11px!important;color:#5d6778;padding:6px 0;background:none}.ds-switch:hover{color:var(--accent,#171717)}.ds-send{width:30px;height:30px;border-radius:7px;background:var(--accent,#171717);color:white}.ds-send:hover{background:var(--accent-hover,#353535)}.ds-compose-actions button:focus-visible{outline:2px solid var(--accent,#171717);outline-offset:3px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Open Voice Stage",
+    "overview": "The user-selected LiveKit reference establishes a white stage, five rounded black bars, compact navigation, and a restrained call-control capsule. August’s supplied logo anchors the header. DM Sans, generous space around the voice response, and small utility controls keep attention on the conversation. The name above describes this selected direction; it is not a separately commissioned brand identity.\n\nThis record is extracted from the implemented React components and stylesheet. The voice stage shares a bounded messenger with source-backed chat, help articles, and request review. The preview host remains visually subordinate. Browser access was previously denied: there are no current visual captures, and rendered spacing, responsiveness, logo appearance, and live audio behavior have not been visually verified. Code inspection and a passing build do not constitute visual approval.",
+    "keyCharacteristics": [
+      "White and near-black voice stage with quiet neutral surfaces.",
+      "The supplied August logo, preserved as an image asset.",
+      "Five bars driven by actual agent audio and state during a call.",
+      "Compact controls, persistent conversation, and a movable widget."
+    ],
+    "rules": [
+      {
+        "name": "The Real Response Rule",
+        "body": "Audio-reactive bars and status text must represent the actual call; the resting silhouette is static.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bounded Surface Rule",
+        "body": "Keep the stage, scrollable support content, and active call controls within the shared messenger.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use the supplied logo asset and preserve the neutral voice-stage hierarchy.",
+      "**Do** connect visualizer movement and status copy to actual audio and agent state.",
+      "**Do** retain source links, reviewed requests, visible keyboard focus, and text alternatives.",
+      "**Do** keep the expanded dock and launcher on screen as a single movable group.",
+      "**Do** describe code-only verification honestly until permitted visual inspection is available."
+    ],
+    "donts": [
+      "**Don't** replace the supplied logo with a typed approximation or invented mark.",
+      "**Don't** simulate a live call with decorative looping bars or fake participants.",
+      "**Don't** add camera or screen-sharing controls to this audio support flow.",
+      "**Don't** put chat suggestion cards on the voice landing stage.",
+      "**Don't** make speech necessary to complete the support workflow."
+    ]
+  }
+}

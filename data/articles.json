@@ -1,0 +1,272 @@
+[
+  {
+    "id": "kb-001",
+    "title": "Reset your password",
+    "category": "Account",
+    "keywords": "forgot password reset signin",
+    "body": "On the sign-in page, select Forgot password. Enter your work email and open the reset link. The demo link expires after 30 minutes. If it has expired, request a new one.",
+    "synthetic": true,
+    "url": "/articles/kb-001"
+  },
+  {
+    "id": "kb-002",
+    "title": "Unlock a locked account",
+    "category": "Account",
+    "keywords": "locked account attempts blocked",
+    "body": "Wait 15 minutes after repeated failed sign-in attempts, then try again. If your account remains locked, send a support request so an administrator can review it.",
+    "synthetic": true,
+    "url": "/articles/kb-002"
+  },
+  {
+    "id": "kb-003",
+    "title": "Recover two-factor access",
+    "category": "Account",
+    "keywords": "2fa mfa authenticator lost phone recovery",
+    "body": "Use a saved recovery code at the verification step. If you have no recovery code, contact support. Never share your password or verification codes in chat.",
+    "synthetic": true,
+    "url": "/articles/kb-003"
+  },
+  {
+    "id": "kb-004",
+    "title": "Invite a colleague",
+    "category": "Account",
+    "keywords": "invite teammate colleague member invitation",
+    "body": "Open Workspace settings, then Members. Select Invite member, enter their work email and choose a role. An administrator must approve invitations to restricted workspaces.",
+    "synthetic": true,
+    "url": "/articles/kb-004"
+  },
+  {
+    "id": "kb-005",
+    "title": "Change a member role",
+    "category": "Account",
+    "keywords": "role permissions member admin viewer",
+    "body": "Open Workspace settings and select Members. Choose a member and edit their role. Only workspace administrators can change roles.",
+    "synthetic": true,
+    "url": "/articles/kb-005"
+  },
+  {
+    "id": "kb-006",
+    "title": "Update your profile",
+    "category": "Account",
+    "keywords": "profile name avatar personal details",
+    "body": "Open your profile menu, select My profile and edit your display name. Select Save changes. Your sign-in email is managed separately.",
+    "synthetic": true,
+    "url": "/articles/kb-006"
+  },
+  {
+    "id": "kb-007",
+    "title": "Change a sign-in email",
+    "category": "Account",
+    "keywords": "change email address signin",
+    "body": "Open Account settings and choose Change email. Verify the new address using the confirmation email. Contact your administrator if your organization manages sign-in centrally.",
+    "synthetic": true,
+    "url": "/articles/kb-007"
+  },
+  {
+    "id": "kb-008",
+    "title": "Leave a workspace",
+    "category": "Account",
+    "keywords": "leave workspace remove membership",
+    "body": "Open Workspace settings and select Leave workspace. Transfer ownership first if you are the only owner. Leaving does not delete the workspace.",
+    "synthetic": true,
+    "url": "/articles/kb-008"
+  },
+  {
+    "id": "kb-009",
+    "title": "Download an invoice",
+    "category": "Billing",
+    "keywords": "download invoice receipt pdf",
+    "body": "Open Settings, then Billing and select Invoice history. Choose the billing period and select Download PDF. Billing administrators can access invoices.",
+    "synthetic": true,
+    "url": "/articles/kb-009"
+  },
+  {
+    "id": "kb-010",
+    "title": "Update a payment method",
+    "category": "Billing",
+    "keywords": "payment method card replace expired",
+    "body": "Open Billing settings and choose Payment methods. Add the replacement card and mark it as default. Do not send card details through support chat.",
+    "synthetic": true,
+    "url": "/articles/kb-010"
+  },
+  {
+    "id": "kb-011",
+    "title": "Understand a duplicate charge",
+    "category": "Billing",
+    "keywords": "duplicate charge charged twice pending",
+    "body": "Check whether both transactions are completed. A pending authorization can appear alongside a completed payment. If both are completed, send support the invoice references, without card details.",
+    "synthetic": true,
+    "url": "/articles/kb-011"
+  },
+  {
+    "id": "kb-012",
+    "title": "Change your subscription",
+    "category": "Billing",
+    "keywords": "subscription plan upgrade downgrade",
+    "body": "Open Billing and select Manage plan. Review the effective date and the price shown before confirming. The demo does not process actual subscription changes.",
+    "synthetic": true,
+    "url": "/articles/kb-012"
+  },
+  {
+    "id": "kb-013",
+    "title": "Cancel a subscription",
+    "category": "Billing",
+    "keywords": "cancel subscription renewal stop",
+    "body": "Open Billing, select Manage plan and choose Cancel renewal. Review the effective date before confirming. Your workspace remains available until the current paid period ends in this demo policy.",
+    "synthetic": true,
+    "url": "/articles/kb-013"
+  },
+  {
+    "id": "kb-014",
+    "title": "Correct invoice details",
+    "category": "Billing",
+    "keywords": "invoice tax address company details correct",
+    "body": "Open Billing details and update the company name or billing address for future invoices. For an existing invoice, send its reference to support for review.",
+    "synthetic": true,
+    "url": "/articles/kb-014"
+  },
+  {
+    "id": "kb-015",
+    "title": "Check a failed payment",
+    "category": "Billing",
+    "keywords": "failed payment declined transaction",
+    "body": "Check your billing details and card expiry in Payment methods. Contact your payment provider if the details are correct. Support can review the invoice reference but cannot accept payment details in chat.",
+    "synthetic": true,
+    "url": "/articles/kb-015"
+  },
+  {
+    "id": "kb-016",
+    "title": "Reconnect Salesforce",
+    "category": "Integrations",
+    "keywords": "salesforce reconnect expired token connection",
+    "body": "Open Integrations and select Salesforce. Choose Reconnect, sign in to Salesforce and approve the required permissions. Run a test sync after reconnecting.",
+    "synthetic": true,
+    "url": "/articles/kb-016"
+  },
+  {
+    "id": "kb-017",
+    "title": "Fix a monday.com sync",
+    "category": "Integrations",
+    "keywords": "monday sync boards missing updates",
+    "body": "Open Integrations, choose monday.com and inspect the last sync result. Confirm the connected user still has access to the board, then run Sync now. If it fails, include the error code in a support request.",
+    "synthetic": true,
+    "url": "/articles/kb-017"
+  },
+  {
+    "id": "kb-018",
+    "title": "Reconnect Freshworks",
+    "category": "Integrations",
+    "keywords": "freshworks freshdesk reconnect authorization",
+    "body": "Open Integrations and select Freshworks. Check that the connected account is active and its API access is enabled. Reconnect using your organization-approved credentials.",
+    "synthetic": true,
+    "url": "/articles/kb-018"
+  },
+  {
+    "id": "kb-019",
+    "title": "Investigate a webhook failure",
+    "category": "Integrations",
+    "keywords": "webhook failed delivery endpoint retry",
+    "body": "Open Integration logs and select the failed delivery. Check the response status and the destination URL. Retry only after the destination is available; use event IDs to avoid duplicate processing.",
+    "synthetic": true,
+    "url": "/articles/kb-019"
+  },
+  {
+    "id": "kb-020",
+    "title": "Handle an API rate limit",
+    "category": "Integrations",
+    "keywords": "api rate limit 429 throttled",
+    "body": "A 429 response means the integration sent requests too quickly. Respect the Retry-After header and reduce concurrent requests. Repeated retries without waiting can prolong throttling.",
+    "synthetic": true,
+    "url": "/articles/kb-020"
+  },
+  {
+    "id": "kb-021",
+    "title": "Map integration fields",
+    "category": "Integrations",
+    "keywords": "field mapping custom fields map",
+    "body": "Open the integration and select Field mapping. Match each source field to its destination, then save. Run a test using a dummy record before enabling automatic sync.",
+    "synthetic": true,
+    "url": "/articles/kb-021"
+  },
+  {
+    "id": "kb-022",
+    "title": "Find integration logs",
+    "category": "Integrations",
+    "keywords": "integration logs history errors",
+    "body": "Open Integrations and choose a connection. Select Activity log to view recent syncs and error codes. Include the time and error code when asking for help.",
+    "synthetic": true,
+    "url": "/articles/kb-022"
+  },
+  {
+    "id": "kb-023",
+    "title": "Export a report",
+    "category": "General",
+    "keywords": "export report csv spreadsheet",
+    "body": "Open the report, apply your filters and select Export CSV. The export contains only rows you have permission to view. Large reports may take longer to prepare.",
+    "synthetic": true,
+    "url": "/articles/kb-023"
+  },
+  {
+    "id": "kb-024",
+    "title": "Import a CSV file",
+    "category": "General",
+    "keywords": "import csv upload spreadsheet columns",
+    "body": "Open the destination list and choose Import CSV. Match the column headers and preview the first rows before confirming. Use a UTF-8 file with one header row.",
+    "synthetic": true,
+    "url": "/articles/kb-024"
+  },
+  {
+    "id": "kb-025",
+    "title": "Restore an archived item",
+    "category": "General",
+    "keywords": "restore archived item recover archive",
+    "body": "Open the list menu and select Archived items. Choose the item and select Restore. Permanently deleted items require a separate support review.",
+    "synthetic": true,
+    "url": "/articles/kb-025"
+  },
+  {
+    "id": "kb-026",
+    "title": "Adjust notifications",
+    "category": "General",
+    "keywords": "notifications email alerts mute",
+    "body": "Open My settings and select Notifications. Choose which events should send email or in-app alerts, then save. Workspace-wide alerts may be managed by your administrator.",
+    "synthetic": true,
+    "url": "/articles/kb-026"
+  },
+  {
+    "id": "kb-027",
+    "title": "Set your time zone",
+    "category": "General",
+    "keywords": "timezone time zone dates wrong time",
+    "body": "Open My profile, then Preferences and choose your time zone. Refresh the page to see timestamps in the selected zone. Exported reports show their time zone in the header.",
+    "synthetic": true,
+    "url": "/articles/kb-027"
+  },
+  {
+    "id": "kb-028",
+    "title": "Troubleshoot a slow page",
+    "category": "General",
+    "keywords": "slow page loading performance browser",
+    "body": "Refresh the page and try a private browser window. If the issue continues, note the affected page, browser and approximate time. Send these details with a screenshot to support.",
+    "synthetic": true,
+    "url": "/articles/kb-028"
+  },
+  {
+    "id": "kb-029",
+    "title": "Check a support ticket",
+    "category": "General",
+    "keywords": "ticket status tracking request number",
+    "body": "Open My requests in this support session and select a ticket to refresh its status. You can also type its ticket number in chat. Tickets from another session require verified account access.",
+    "synthetic": true,
+    "url": "/articles/kb-029"
+  },
+  {
+    "id": "kb-030",
+    "title": "Share a screenshot safely",
+    "category": "General",
+    "keywords": "screenshot attach image upload",
+    "body": "Use a PNG or JPEG screenshot under 5 MB. Remove personal data, passwords, tokens and payment details first. Screenshots can be attached after a ticket is created in live Jira mode.",
+    "synthetic": true,
+    "url": "/articles/kb-030"
+  }
+]
