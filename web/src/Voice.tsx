@@ -322,7 +322,7 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
                     : state === "speaking"
                       ? "You can interrupt at any time."
                       : state === "thinking"
-                        ? "Checking the help library."
+                        ? "Finding an answer."
                         : "Go ahead. Tell me what you need help with."}
             </p>
             {lastAnswer && (
@@ -331,7 +331,7 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
                 <strong>
                   {lastAnswer.kind === "handoff"
                     ? "Review a support request"
-                    : "Read answer & sources"}
+                    : "Read in chat"}
                   <ArrowUpRight size={14} />
                 </strong>
               </button>

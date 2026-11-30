@@ -66,8 +66,8 @@ class Support:
             "answer_id": answer_id,
             "text": article["body"]
             if article
-            else "I couldn't find a reliable answer in our help articles. "
-            "You can review a support request and send it to the team.",
+            else "Sorry, I don't have an answer for that yet. "
+            "You can send this to our support team and they will help you.",
             "articles": result["articles"],
             "draft": draft.model_dump(),
             **phrased,
