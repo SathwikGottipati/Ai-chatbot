@@ -86,7 +86,7 @@ export function TicketForm({
               ? "Saved as a demo request. No ticket was sent to Jira."
               : "Your request was sent to the support team."}
           </p>
-          <p>Find it in My requests, or ask for its status here.</p>
+          <p>You can track it under Requests.</p>
           {error && (
             <p className="error" role="alert">
               {error}
@@ -184,8 +184,8 @@ export function TicketForm({
         </label>
       )}
       <p className="form-note">
-        {jiraMode === "live" ? "PNG or JPEG, up to 5 MB. " : ""}Dummy data only.
-        Remove passwords and personal details.
+        {jiraMode === "live" ? "PNG or JPEG, up to 5 MB. " : ""}Please don’t
+        include passwords or personal details.
       </p>
       {error && (
         <div className="error" role="alert">

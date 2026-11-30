@@ -51,11 +51,8 @@ export function WidgetPreview() {
       </header>
       <main className="preview-main">
         <h1>A conversation away.</h1>
-        <p>Talk to August, type a question, or pick up where you left off.</p>
-        <p>
-          Move the widget wherever it works for you. Help articles use sample
-          data; reviewed requests go to Jira.
-        </p>
+        <p>Ask August a question and get the answer right in the chat.</p>
+        <p>You can drag the widget anywhere on the page.</p>
         <button className="primary" onClick={() => setOpen(true)}>
           Open support
           <MessageCircle size={16} />

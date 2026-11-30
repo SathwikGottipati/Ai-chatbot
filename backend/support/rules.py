@@ -126,8 +126,8 @@ RULES: list[tuple[str, set[str], str]] = [
             "are you ai",
             "are you real",
         },
-        "I am August's support assistant. I answer from our help articles. "
-        "If I can't solve your problem, I can help you send a support request to our team.",
+        "I am August's support assistant. I can answer common questions about August. "
+        "If I can't solve your problem, I can send it to our support team.",
     ),
     (
         "capabilities",
@@ -168,7 +168,7 @@ RULES: list[tuple[str, set[str], str]] = [
             "hmmm",
             "sure",
         },
-        "Okay. Tell me what you need help with, and I'll check our help articles.",
+        "Okay. Tell me what you need help with.",
     ),
 ]
 
@@ -222,7 +222,7 @@ def match(text: str) -> dict | None:
         return {
             "kind": "handoff",
             "rule": "human",
-            "text": "Sure. Please review the support request below and send it to our team. "
+            "text": "Sure. Check the request below and send it to our team. "
             "Add a few details so they can help you faster.",
         }
     for name, phrases, reply in RULES:
