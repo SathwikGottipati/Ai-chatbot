@@ -282,6 +282,10 @@ function Messenger() {
           key={voiceKey}
           compact={view !== "voice"}
           onChat={() => navigate("chat")}
+          onRequest={(next) => {
+            setDraft(next);
+            navigate("chat");
+          }}
           onVoice={() => navigate("voice")}
           onError={setError}
           onAnswer={addMessage}
@@ -300,8 +304,7 @@ function Messenger() {
         {view === "chat" && !draft && (
           <div className="chat" role="log" aria-live="polite">
             <div className="bubble bot">
-              Hi! I’m Pooja from August support. What can I help you with
-              today?
+              Hi! I’m Pooja from August support. What can I help you with today?
             </div>
 
             {messages.length === 0 && !pending && (
@@ -440,8 +443,8 @@ function ChatTurn({
         </p>
       )}
       {answer.kind === "handoff" && answer.draft && (
-        <button className="secondary contact" onClick={onContact}>
-          Contact support team
+        <button className="primary contact" onClick={onContact}>
+          Raise a support request
         </button>
       )}
     </>

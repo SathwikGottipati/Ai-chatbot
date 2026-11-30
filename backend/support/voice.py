@@ -102,6 +102,8 @@ class SupportVoice(Agent):
             raise StopResponse() from None
 
         reply = answer.get("text") or "Sorry, I don't have an answer for that."
+        if answer.get("kind") == "handoff":
+            reply += " Tap Raise a support request on your screen to send it."
         reply, language = await self.from_english(reply, language)
         try:
             await self.context.room.local_participant.publish_data(

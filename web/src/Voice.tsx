@@ -8,7 +8,7 @@ import {
   Phone,
   PhoneOff,
 } from "lucide-react";
-import { type Answer, post } from "./api";
+import { type Answer, type Draft, post } from "./api";
 
 const LiveKitVisualizer = lazy(() => import("./LiveKitVisualizer"));
 
@@ -30,12 +30,20 @@ function RestingBars() {
 type Props = {
   compact: boolean;
   onChat: () => void;
+  onRequest: (draft: Draft) => void;
   onVoice: () => void;
   onAnswer: (question: string, answer: Answer) => void;
   onError: (error: string) => void;
 };
 
-export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
+export function Voice({
+  onAnswer,
+  onError,
+  compact,
+  onChat,
+  onRequest,
+  onVoice,
+}: Props) {
   const [state, setState] = useState<
     | "off"
     | "connecting"
@@ -387,11 +395,18 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
                           : "Go ahead. Tell me what you need help with."}
             </p>
             {lastAnswer && (
-              <button className="voice-caption" onClick={onChat}>
+              <button
+                className="voice-caption"
+                onClick={() =>
+                  lastAnswer.kind === "handoff" && lastAnswer.draft
+                    ? onRequest(lastAnswer.draft)
+                    : onChat()
+                }
+              >
                 <span>{lastAnswer.text}</span>
                 <strong>
                   {lastAnswer.kind === "handoff"
-                    ? "Review a support request"
+                    ? "Raise a support request"
                     : "Read in chat"}
                   <ArrowUpRight size={14} />
                 </strong>
