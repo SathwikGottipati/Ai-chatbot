@@ -156,7 +156,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(
                 503, "Voice isn't configured yet. You can still type your question."
             )
-        room = f"support-{identity}"
+        # A new room for every call. Reusing one room means a quick restart can land
+        # in the old room before the old agent has left, and no new agent joins.
+        room = f"support-{identity}-{secrets.token_hex(4)}"
         token = (
             livekit_api.AccessToken(settings.livekit_api_key, settings.livekit_api_secret)
             .with_identity(identity)

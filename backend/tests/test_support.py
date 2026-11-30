@@ -156,7 +156,11 @@ def test_livekit_token_is_scoped_and_does_not_expose_secret(tmp_path):
         assert response.status_code == 200
         assert secret not in response.text
         claims = jwt.decode(response.json()["token"], secret, algorithms=["HS256"])
-        assert claims["video"]["room"] == f"support-{session['id']}"
+        assert claims["video"]["room"].startswith(f"support-{session['id']}-")
+        again = client.post(
+            "/api/voice/token", headers={"Authorization": f"Bearer {session['token']}"}
+        )
+        assert again.json()["room"] != response.json()["room"]
         assert claims["sub"] == session["id"]
         assert claims["exp"] - claims["nbf"] <= 600
 

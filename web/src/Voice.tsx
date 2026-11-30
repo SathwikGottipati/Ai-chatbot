@@ -67,6 +67,9 @@ export function Voice({
   const talkTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pauseTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const endedForSilence = useRef(false);
+  // After the 90-second cut-off: "waiting" for Pooja to reply, then "answering".
+  const cutOff = useRef<"none" | "waiting" | "answering">("none");
+  const resumeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const room = useRef<import("livekit-client").Room | null>(null);
   const audios = useRef<HTMLMediaElement[]>([]);
   const attempt = useRef(0);
@@ -82,10 +85,16 @@ export function Voice({
     talkTimer.current = undefined;
   }
 
+  function resetCutOff() {
+    cutOff.current = "none";
+    clearTimeout(resumeTimer.current);
+  }
+
   function stop() {
     attempt.current += 1;
     clearTimeout(agentTimer.current);
     clearTalkTimers();
+    resetCutOff();
     const previousRoom = room.current;
     room.current = null;
     setActiveRoom(null);
@@ -100,6 +109,14 @@ export function Voice({
     audios.current = [];
     setState("off");
     setMuted(false);
+  }
+
+  // End Call: drop everything from this call so the next one starts clean.
+  function endCall() {
+    stop();
+    setLastAnswer(null);
+    setNotice("");
+    endedForSilence.current = false;
   }
 
   useEffect(
@@ -147,7 +164,28 @@ export function Voice({
         ) {
           clearTimeout(agentTimer.current);
           setState(agentState);
+          if (cutOff.current === "waiting" && agentState !== "listening")
+            cutOff.current = "answering";
+          else if (cutOff.current === "answering" && agentState === "listening")
+            resumeMic();
         }
+      };
+      // Turn the mic back on after a cut-off, ready for the next question.
+      const resumeMic = () => {
+        resetCutOff();
+        void connection.localParticipant
+          .setMicrophoneEnabled(true)
+          .then(() => {
+            if (!isCurrent()) return;
+            setMuted(false);
+            setNotice("");
+          })
+          .catch(() => {
+            if (isCurrent())
+              setNotice(
+                "Tap the mic when you’re ready to ask your next question.",
+              );
+          });
       };
       connection.on(RoomEvent.ParticipantConnected, (participant) => {
         if (participant.kind === ParticipantKind.AGENT) agentReady();
@@ -272,8 +310,13 @@ export function Voice({
                 if (!isCurrent()) return;
                 setMuted(true);
                 setNotice(
-                  "You spoke for over 90 seconds, so the mic was turned off. Tap the mic to speak again.",
+                  "You spoke for over 90 seconds. Pooja will answer what she heard, then listen for your next question.",
                 );
+                cutOff.current = "waiting";
+                // If nothing usable was heard, Pooja won't reply; listen again anyway.
+                resumeTimer.current = setTimeout(() => {
+                  if (isCurrent() && cutOff.current === "waiting") resumeMic();
+                }, 10_000);
               });
           }, TALK_LIMIT_MS);
         },
@@ -290,10 +333,10 @@ export function Voice({
       agentTimer.current = setTimeout(() => {
         if (!isCurrent()) return;
         onError(
-          "The voice assistant didn’t become ready. Please try again or type your question.",
+          "Pooja couldn’t join the call. Please try again or type your question.",
         );
         stop();
-      }, 20000);
+      }, 45000);
       agentReady();
     } catch (error) {
       if (attempt.current === currentAttempt) {
@@ -316,6 +359,7 @@ export function Voice({
       if (room.current === connection) {
         setMuted(!muted);
         setNotice("");
+        resetCutOff();
       }
     } catch {
       if (room.current === connection)
@@ -389,7 +433,7 @@ export function Voice({
                     : muted
                       ? "You can still hear the assistant."
                       : state === "speaking"
-                        ? "You can interrupt at any time."
+                        ? "Please let Pooja finish, then ask your next question."
                         : state === "thinking"
                           ? "Finding an answer."
                           : "Go ahead. Tell me what you need help with."}
@@ -484,7 +528,7 @@ export function Voice({
               <MessageCircle size={21} />
             </button>
           )}
-          <button type="button" className="call-end" onClick={stop}>
+          <button type="button" className="call-end" onClick={endCall}>
             <PhoneOff size={18} />
             <span>{connecting ? "Cancel" : "End call"}</span>
           </button>

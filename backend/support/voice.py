@@ -17,22 +17,30 @@ from livekit.agents import (
     AgentServer,
     AgentSession,
     JobContext,
+    JobProcess,
     StopResponse,
     cli,
     inference,
     llm,
+    room_io,
+    stt,
 )
-from livekit.plugins import deepgram, sarvam, silero
+from livekit.plugins import deepgram, noise_cancellation, sarvam, silero
 
 from .config import Settings
 
 load_dotenv(".env")
 settings = Settings()
-server = AgentServer()
+# Keep one process loaded and waiting, so a call doesn't wait for Python to start.
+server = AgentServer(num_idle_processes=1)
 logger = logging.getLogger("support.voice")
 
 # End the call when nothing is heard for this long after the agent stops talking.
 SILENCE_TIMEOUT = 30
+
+# Sarvam scores each sentence from 0 to 1. Below this, we ask the caller to repeat.
+MIN_CONFIDENCE = 0.5
+NOT_CLEAR = "Sorry, I didn't catch that clearly. Could you please say it again?"
 
 # Languages Sarvam can speak. Anything else is answered in English.
 SPOKEN_LANGUAGES = {
@@ -73,6 +81,21 @@ class SupportVoice(Agent):
         super().__init__(instructions="Answer from the support service only.")
         self.session_id = session_id
         self.context = context
+        # (confidence, language) for each sentence heard in the current turn.
+        self.heard: list[tuple[float, str]] = []
+        # True from taking a question until the answer has been spoken. The first
+        # question wins: other voices in that time are ignored, not queued.
+        self.busy = False
+
+    async def stt_node(self, audio, model_settings):
+        async for event in Agent.default.stt_node(self, audio, model_settings):
+            if self.busy:
+                continue
+            if event.type == stt.SpeechEventType.FINAL_TRANSCRIPT and event.alternatives:
+                sentence = event.alternatives[0]
+                if sentence.text.strip():
+                    self.heard.append((sentence.confidence, str(sentence.language)))
+            yield event
 
     async def on_user_turn_completed(
         self,
@@ -82,8 +105,23 @@ class SupportVoice(Agent):
         # Without an LLM, the SDK skips llm_node. Handle the completed turn here
         # and schedule explicit speech, then suppress automatic generation.
         question = new_message.text_content or ""
-        if not question.strip():
+        heard, self.heard = self.heard, []
+        if self.busy or not question.strip():
             raise StopResponse()
+        self.busy = True
+        try:
+            await self.reply_to(question, heard)
+        except Exception:
+            # Never stay deaf for the rest of the call because one turn failed.
+            self.busy = False
+            raise
+        raise StopResponse()
+
+    async def reply_to(self, question: str, heard: list[tuple[float, str]]) -> None:
+        if unclear(heard):
+            reply, language = await self.from_english(NOT_CLEAR, heard[-1][1])
+            self.speak(reply, language)
+            return
         english, language = await self.to_english(question)
         try:
             async with httpx.AsyncClient(timeout=55) as client:
@@ -95,11 +133,13 @@ class SupportVoice(Agent):
                 response.raise_for_status()
                 answer = response.json()
         except httpx.HTTPStatusError as exc:
-            self.session.say(spoken_error(exc.response))
-            raise StopResponse() from None
+            self.speak(spoken_error(exc.response), "en-IN")
+            return
         except (httpx.HTTPError, ValueError):
-            self.session.say("I couldn't reach support just now. Please try typing your question.")
-            raise StopResponse() from None
+            self.speak(
+                "I couldn't reach support just now. Please try typing your question.", "en-IN"
+            )
+            return
 
         reply = answer.get("text") or "Sorry, I don't have an answer for that."
         if answer.get("kind") == "handoff":
@@ -114,10 +154,15 @@ class SupportVoice(Agent):
         except Exception:
             # The on-screen transcript is a bonus; still speak the answer.
             logger.warning("Could not publish the answer to the room", exc_info=True)
+        self.speak(reply, language)
+
+    def speak(self, text: str, language: str) -> None:
+        self.busy = True
         if settings.sarvam_api_key:
             self.session.tts.update_options(target_language_code=language)
-        self.session.say(reply, allow_interruptions=True)
-        raise StopResponse()
+        # Not interruptible, so other voices or noise can't cut the answer short.
+        handle = self.session.say(text, allow_interruptions=False)
+        handle.add_done_callback(lambda _: setattr(self, "busy", False))
 
     async def to_english(self, text: str) -> tuple[str, str]:
         if not settings.sarvam_api_key:
@@ -140,6 +185,13 @@ class SupportVoice(Agent):
         except (httpx.HTTPError, ValueError, KeyError):
             logger.warning("Translation to %s failed; answering in English", language)
             return text, "en-IN"
+
+
+def unclear(heard: list[tuple[float, str]]) -> bool:
+    """True when Sarvam was unsure about every sentence in the turn."""
+    if not settings.sarvam_api_key or not heard:
+        return False
+    return max(confidence for confidence, _ in heard) < MIN_CONFIDENCE
 
 
 def spoken_error(response: httpx.Response) -> str:
@@ -191,17 +243,24 @@ def speech_voice():
     )
 
 
+def preload(process: JobProcess):
+    process.userdata["vad"] = silero.VAD.load()
+
+
+server.setup_fnc = preload
+
+
 @server.rtc_session(agent_name="august-support")
 async def entrypoint(context: JobContext):
     metadata = json.loads(context.job.metadata or "{}")
     identity = metadata.get("session_id")
-    if not identity or context.room.name != f"support-{identity}":
+    if not identity or not context.room.name.startswith(f"support-{identity}-"):
         raise ValueError("Voice dispatch must include a server-issued support session.")
     session = AgentSession(
         stt=speech_recognizer(),
         tts=speech_voice(),
-        vad=silero.VAD.load(),
-        allow_interruptions=True,
+        vad=context.proc.userdata["vad"],
+        allow_interruptions=False,
         user_away_timeout=SILENCE_TIMEOUT,
     )
 
@@ -216,16 +275,28 @@ async def entrypoint(context: JobContext):
         await goodbye.wait_for_playout()
         context.shutdown(reason="no speech for 30 seconds")
 
+    @session.on("close")
+    def on_close(_event):
+        # Leave the room as soon as the call ends, so nothing is left listening.
+        context.shutdown(reason="call ended")
+
     @session.on("user_state_changed")
     def on_user_state(event):
         if event.new_state == "away":
             asyncio.create_task(end_for_silence())
 
-    await session.start(room=context.room, agent=SupportVoice(identity, context))
+    await session.start(
+        room=context.room,
+        agent=SupportVoice(identity, context),
+        # Filters out background voices and noise, keeping the main speaker.
+        room_options=room_io.RoomOptions(
+            audio_input=room_io.AudioInputOptions(noise_cancellation=noise_cancellation.BVC())
+        ),
+    )
     greeting = "Hi, I'm Pooja from August support. Tell me what you need help with."
     if settings.sarvam_api_key:
         greeting += " You can speak in English, Hindi or any Indian language."
-    await session.say(greeting, allow_interruptions=True)
+    await session.say(greeting, allow_interruptions=False)
 
 
 if __name__ == "__main__":
