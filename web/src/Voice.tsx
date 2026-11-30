@@ -145,7 +145,17 @@ export function Voice({
       const { Room, RoomEvent, Track, ParticipantKind, ParticipantEvent } =
         await import("livekit-client");
       if (attempt.current !== currentAttempt) return;
-      const connection = new Room({ adaptiveStream: true, dynacast: true });
+      const connection = new Room({
+        adaptiveStream: true,
+        dynacast: true,
+        // Clean up the mic in the browser too; voiceIsolation is used where supported.
+        audioCaptureDefaults: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          voiceIsolation: true,
+        },
+      });
       room.current = connection;
       let microphoneReady = false;
       let transportReady = false;

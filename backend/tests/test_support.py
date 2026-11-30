@@ -41,6 +41,13 @@ def ticket_body():
         ("Adjust notifications email alerts", "kb-026"),
         ("Set time zone", "kb-027"),
         ("screenshot attach image", "kb-030"),
+        # Spoken or translated phrasing, with filler words.
+        ("umm I am not able to remember my password", "kb-001"),
+        ("How do I add a new team member to my workspace?", "kb-004"),
+        ("I need to download the bill for last month", "kb-009"),
+        ("The webhook is failing", "kb-019"),
+        ("I am getting too many email notifications", "kb-026"),
+        ("The page is loading very slowly", "kb-028"),
     ],
 )
 def test_known_questions_return_sources(client, question, article):
@@ -61,6 +68,10 @@ def test_known_questions_return_sources(client, question, article):
         "Provide a legal interpretation of our contract",
         "Who won the cricket match?",
         "unrecognized error ZX99281 in payroll",
+        "I want to order a pizza",
+        "umm hello can you hear me",
+        "what is the time now",
+        "I lost my wallet",
     ],
 )
 def test_unknown_questions_handoff_without_inventing_answers(client, question):

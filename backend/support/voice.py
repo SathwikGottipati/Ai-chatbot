@@ -9,6 +9,7 @@ Ticket creation stays in the review form; voice cannot perform a hidden Jira wri
 import asyncio
 import json
 import logging
+import time
 
 import httpx
 from dotenv import load_dotenv
@@ -35,12 +36,20 @@ settings = Settings()
 server = AgentServer(num_idle_processes=1)
 logger = logging.getLogger("support.voice")
 
-# End the call when nothing is heard for this long after the agent stops talking.
+# End the call after this many seconds without a clear question. Noise doesn't count.
 SILENCE_TIMEOUT = 30
 
-# Sarvam scores each sentence from 0 to 1. Below this, we ask the caller to repeat.
-MIN_CONFIDENCE = 0.5
+# Sarvam scores each sentence from 0 to 1.
+NOISE_CONFIDENCE = 0.3  # below this it's background noise and is ignored completely
+MIN_CONFIDENCE = 0.5  # below this it's a voice we couldn't make out, so we ask again
 NOT_CLEAR = "Sorry, I didn't catch that clearly. Could you please say it again?"
+
+# Words callers are likely to say, so Sarvam hears product names correctly.
+STT_HINT = (
+    "Customer support call for August software. Common words: password, sign in, "
+    "account, invoice, payment, subscription, workspace, Salesforce, monday.com, "
+    "Freshworks, webhook, integration, CSV, export, import, notifications."
+)
 
 # Languages Sarvam can speak. Anything else is answered in English.
 SPOKEN_LANGUAGES = {
@@ -81,11 +90,13 @@ class SupportVoice(Agent):
         super().__init__(instructions="Answer from the support service only.")
         self.session_id = session_id
         self.context = context
-        # (confidence, language) for each sentence heard in the current turn.
-        self.heard: list[tuple[float, str]] = []
+        # (confidence, language, text) for each sentence heard in the current turn.
+        self.heard: list[tuple[float, str, str]] = []
         # True from taking a question until the answer has been spoken. The first
         # question wins: other voices in that time are ignored, not queued.
         self.busy = False
+        # When the caller last said something clearly, or Pooja last finished an answer.
+        self.quiet_since = time.monotonic()
 
     async def stt_node(self, audio, model_settings):
         async for event in Agent.default.stt_node(self, audio, model_settings):
@@ -93,8 +104,14 @@ class SupportVoice(Agent):
                 continue
             if event.type == stt.SpeechEventType.FINAL_TRANSCRIPT and event.alternatives:
                 sentence = event.alternatives[0]
+                if is_noise(sentence.confidence):
+                    continue
+                if sentence.confidence >= MIN_CONFIDENCE:
+                    self.quiet_since = time.monotonic()
                 if sentence.text.strip():
-                    self.heard.append((sentence.confidence, str(sentence.language)))
+                    self.heard.append(
+                        (sentence.confidence, str(sentence.language), sentence.text.strip())
+                    )
             yield event
 
     async def on_user_turn_completed(
@@ -108,6 +125,7 @@ class SupportVoice(Agent):
         heard, self.heard = self.heard, []
         if self.busy or not question.strip():
             raise StopResponse()
+        question = clear_part(question, heard)
         self.busy = True
         try:
             await self.reply_to(question, heard)
@@ -117,10 +135,11 @@ class SupportVoice(Agent):
             raise
         raise StopResponse()
 
-    async def reply_to(self, question: str, heard: list[tuple[float, str]]) -> None:
+    async def reply_to(self, question: str, heard: list[tuple[float, str, str]]) -> None:
         if unclear(heard):
             reply, language = await self.from_english(NOT_CLEAR, heard[-1][1])
-            self.speak(reply, language)
+            # Asking again doesn't restart the 30 seconds; only a clear question does.
+            self.speak(reply, language, clear=False)
             return
         english, language = await self.to_english(question)
         try:
@@ -156,13 +175,26 @@ class SupportVoice(Agent):
             logger.warning("Could not publish the answer to the room", exc_info=True)
         self.speak(reply, language)
 
-    def speak(self, text: str, language: str) -> None:
+    def speak(self, text: str, language: str, clear: bool = True) -> None:
         self.busy = True
         if settings.sarvam_api_key:
             self.session.tts.update_options(target_language_code=language)
         # Not interruptible, so other voices or noise can't cut the answer short.
         handle = self.session.say(text, allow_interruptions=False)
-        handle.add_done_callback(lambda _: setattr(self, "busy", False))
+        handle.add_done_callback(lambda _: self.done_speaking(clear))
+
+    def done_speaking(self, clear: bool) -> None:
+        self.busy = False
+        if clear:
+            self.quiet_since = time.monotonic()
+
+    def gone_quiet(self) -> bool:
+        """True after 30 seconds with no clear question, while nobody is talking."""
+        return (
+            not self.busy
+            and self.session.user_state != "speaking"
+            and time.monotonic() - self.quiet_since >= SILENCE_TIMEOUT
+        )
 
     async def to_english(self, text: str) -> tuple[str, str]:
         if not settings.sarvam_api_key:
@@ -187,11 +219,25 @@ class SupportVoice(Agent):
             return text, "en-IN"
 
 
-def unclear(heard: list[tuple[float, str]]) -> bool:
+def is_noise(confidence: float) -> bool:
+    return bool(settings.sarvam_api_key) and confidence < NOISE_CONFIDENCE
+
+
+def unclear(heard: list[tuple[float, str, str]]) -> bool:
     """True when Sarvam was unsure about every sentence in the turn."""
     if not settings.sarvam_api_key or not heard:
         return False
-    return max(confidence for confidence, _ in heard) < MIN_CONFIDENCE
+    return max(confidence for confidence, _, _ in heard) < MIN_CONFIDENCE
+
+
+def clear_part(question: str, heard: list[tuple[float, str, str]]) -> str:
+    """Keep only the sentences Sarvam heard clearly, dropping muddled background bits."""
+    if not settings.sarvam_api_key:
+        return question
+    clear = [text for confidence, _, text in heard if confidence >= MIN_CONFIDENCE]
+    if not clear or len(clear) == len(heard):
+        return question
+    return " ".join(clear)
 
 
 def spoken_error(response: httpx.Response) -> str:
@@ -210,7 +256,7 @@ def spoken_error(response: httpx.Response) -> str:
 
 def speech_recognizer():
     if settings.sarvam_api_key:
-        return sarvam.STTRealtime(language="auto", api_key=settings.sarvam_api_key)
+        return sarvam.STTRealtime(language="auto", prompt=STT_HINT, api_key=settings.sarvam_api_key)
     if settings.stt_provider == "deepgram":
         if not settings.deepgram_api_key:
             raise ValueError("Deepgram speech recognition requires DEEPGRAM_API_KEY.")
@@ -261,10 +307,13 @@ async def entrypoint(context: JobContext):
         tts=speech_voice(),
         vad=context.proc.userdata["vad"],
         allow_interruptions=False,
-        user_away_timeout=SILENCE_TIMEOUT,
+        # LiveKit's own away timer resets on any sound, so we use our own (below).
+        user_away_timeout=None,
     )
+    agent = SupportVoice(identity, context)
 
     async def end_for_silence():
+        agent.busy = True
         # Tell the page first, so it shows "try again" instead of a connection error.
         await context.room.local_participant.publish_data(b"{}", reliable=True, topic="support.end")
         goodbye = session.say(
@@ -280,14 +329,9 @@ async def entrypoint(context: JobContext):
         # Leave the room as soon as the call ends, so nothing is left listening.
         context.shutdown(reason="call ended")
 
-    @session.on("user_state_changed")
-    def on_user_state(event):
-        if event.new_state == "away":
-            asyncio.create_task(end_for_silence())
-
     await session.start(
         room=context.room,
-        agent=SupportVoice(identity, context),
+        agent=agent,
         # Filters out background voices and noise, keeping the main speaker.
         room_options=room_io.RoomOptions(
             audio_input=room_io.AudioInputOptions(noise_cancellation=noise_cancellation.BVC())
@@ -296,7 +340,12 @@ async def entrypoint(context: JobContext):
     greeting = "Hi, I'm Pooja from August support. Tell me what you need help with."
     if settings.sarvam_api_key:
         greeting += " You can speak in English, Hindi or any Indian language."
-    await session.say(greeting, allow_interruptions=False)
+    await session.say(greeting, allow_interruptions=False).wait_for_playout()
+    agent.quiet_since = time.monotonic()
+
+    while not agent.gone_quiet():
+        await asyncio.sleep(1)
+    await end_for_silence()
 
 
 if __name__ == "__main__":

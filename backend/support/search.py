@@ -7,7 +7,12 @@ from pathlib import Path
 STOP_WORDS = set(
     "a an the i my me we our you your how do does to is are of for in on and "
     "it this that can please help with have has am not what why "
-    "hi hello hey namaste thanks thank kindly sir madam ji team".split()
+    "hi hello hey namaste thanks thank kindly sir madam ji team "
+    # Filler that shows up in spoken (and translated) questions.
+    "um umm uh hmm so just like actually basically really very too much many also "
+    "ok okay want wanted need get getting got make able where which there here "
+    "some someone something it its m s t be been was were will would should could "
+    "know tell last month new back mistake by from after about".split()
 )
 ALIASES = {
     "login": "signin",
@@ -24,6 +29,18 @@ ALIASES = {
     "resetting": "reset",
     "downloading": "download",
     "inviting": "invite",
+    "remember": "forgot",
+    "add": "invite",
+    "bill": "invoice",
+    "bills": "invoice",
+    "charged": "charge",
+    "charges": "charge",
+    "failing": "failed",
+    "fails": "failed",
+    "fail": "failed",
+    "disconnected": "connection",
+    "slowly": "slow",
+    "errors": "error",
 }
 
 
