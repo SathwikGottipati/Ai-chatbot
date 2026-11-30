@@ -18,6 +18,12 @@ ALIASES = {
     "syncing": "sync",
     "synchronization": "sync",
     "integrations": "integration",
+    # Common word forms, mostly from translated voice questions.
+    "forgotten": "forgot",
+    "forget": "forgot",
+    "resetting": "reset",
+    "downloading": "download",
+    "inviting": "invite",
 }
 
 

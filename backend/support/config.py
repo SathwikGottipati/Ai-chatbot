@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     stt_model: str = "assemblyai/universal-3-6-pro"
     tts_model: str = "fishaudio/s2.1-pro"
     tts_voice: str = "fa4c9eb3dccc4806b382b40d61c6b10a"
+    # With a Sarvam key, voice uses Sarvam for listening, speaking and translation,
+    # so callers can talk in English, Hindi or other Indian languages.
+    sarvam_api_key: str = ""
+    sarvam_speaker: str = "priya"
 
     @property
     def worker_secret(self) -> str:
@@ -69,5 +73,5 @@ class Settings(BaseSettings):
             and self.livekit_api_key
             and self.livekit_api_secret
             and self.worker_secret
-            and (self.stt_provider != "deepgram" or self.deepgram_api_key)
+            and (self.sarvam_api_key or self.stt_provider != "deepgram" or self.deepgram_api_key)
         )

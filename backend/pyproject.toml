@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-voice = ["livekit-agents[deepgram,silero]>=1.8,<2"]
+voice = ["livekit-agents[deepgram,sarvam,silero]>=1.8,<2"]
 dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
 
 [tool.pytest.ini_options]

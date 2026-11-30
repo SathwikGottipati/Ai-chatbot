@@ -1,6 +1,8 @@
-"""Streaming STT -> grounded support service -> LiveKit Inference speech.
+"""Voice worker: speech to text -> support service -> text to speech.
 
-The support service selects a source and optionally rewords it with AI.
+With a Sarvam key the caller can speak any Indian language. Each turn is
+translated to English for the support service, and the answer is translated
+back and spoken in the caller's language, so switching language mid-call works.
 Ticket creation stays in the review form; voice cannot perform a hidden Jira write.
 """
 
@@ -19,7 +21,7 @@ from livekit.agents import (
     inference,
     llm,
 )
-from livekit.plugins import deepgram, silero
+from livekit.plugins import deepgram, sarvam, silero
 
 from .config import Settings
 
@@ -27,6 +29,39 @@ load_dotenv(".env")
 settings = Settings()
 server = AgentServer()
 logger = logging.getLogger("support.voice")
+
+# Languages Sarvam can speak. Anything else is answered in English.
+SPOKEN_LANGUAGES = {
+    "bn-IN",
+    "en-IN",
+    "gu-IN",
+    "hi-IN",
+    "kn-IN",
+    "ml-IN",
+    "mr-IN",
+    "od-IN",
+    "pa-IN",
+    "ta-IN",
+    "te-IN",
+}
+
+
+async def translate(text: str, target: str, source: str = "auto") -> tuple[str, str]:
+    """Return the translated text and the source language Sarvam detected."""
+    async with httpx.AsyncClient(timeout=15) as client:
+        response = await client.post(
+            "https://api.sarvam.ai/translate",
+            headers={"api-subscription-key": settings.sarvam_api_key},
+            json={
+                "input": text,
+                "source_language_code": source,
+                "target_language_code": target,
+                "model": "mayura:v1",
+            },
+        )
+        response.raise_for_status()
+        data = response.json()
+    return data["translated_text"], data.get("source_language_code") or source
 
 
 class SupportVoice(Agent):
@@ -45,12 +80,13 @@ class SupportVoice(Agent):
         question = new_message.text_content or ""
         if not question.strip():
             raise StopResponse()
+        english, language = await self.to_english(question)
         try:
             async with httpx.AsyncClient(timeout=55) as client:
                 response = await client.post(
                     f"{settings.support_api_url}/internal/voice/{self.session_id}/chat",
                     headers={"Authorization": f"Bearer {settings.worker_secret}"},
-                    json={"text": question},
+                    json={"text": english},
                 )
                 response.raise_for_status()
                 answer = response.json()
@@ -60,20 +96,44 @@ class SupportVoice(Agent):
         except (httpx.HTTPError, ValueError):
             self.session.say("I couldn't reach support just now. Please try typing your question.")
             raise StopResponse() from None
+
+        reply = answer.get("text") or "Sorry, I don't have an answer for that."
+        reply, language = await self.from_english(reply, language)
         try:
             await self.context.room.local_participant.publish_data(
-                json.dumps({"question": question, "answer": answer}).encode(),
+                json.dumps({"question": question, "answer": {**answer, "text": reply}}).encode(),
                 reliable=True,
                 topic="support.answer",
             )
         except Exception:
             # The on-screen transcript is a bonus; still speak the answer.
             logger.warning("Could not publish the answer to the room", exc_info=True)
-        self.session.say(
-            answer.get("text") or "Sorry, I don't have an answer for that.",
-            allow_interruptions=True,
-        )
+        if settings.sarvam_api_key:
+            self.session.tts.update_options(target_language_code=language)
+        self.session.say(reply, allow_interruptions=True)
         raise StopResponse()
+
+    async def to_english(self, text: str) -> tuple[str, str]:
+        if not settings.sarvam_api_key:
+            return text, "en-IN"
+        try:
+            english, language = await translate(text, "en-IN")
+        except (httpx.HTTPError, ValueError, KeyError):
+            logger.warning("Translation to English failed; using the original text")
+            return text, "en-IN"
+        if language == "en-IN":
+            return text, language
+        return english, language
+
+    async def from_english(self, text: str, language: str) -> tuple[str, str]:
+        if language == "en-IN" or language not in SPOKEN_LANGUAGES:
+            return text, "en-IN"
+        try:
+            translated, _ = await translate(text, language, source="en-IN")
+            return translated, language
+        except (httpx.HTTPError, ValueError, KeyError):
+            logger.warning("Translation to %s failed; answering in English", language)
+            return text, "en-IN"
 
 
 def spoken_error(response: httpx.Response) -> str:
@@ -91,6 +151,8 @@ def spoken_error(response: httpx.Response) -> str:
 
 
 def speech_recognizer():
+    if settings.sarvam_api_key:
+        return sarvam.STTRealtime(language="auto", api_key=settings.sarvam_api_key)
     if settings.stt_provider == "deepgram":
         if not settings.deepgram_api_key:
             raise ValueError("Deepgram speech recognition requires DEEPGRAM_API_KEY.")
@@ -107,6 +169,22 @@ def speech_recognizer():
     )
 
 
+def speech_voice():
+    if settings.sarvam_api_key:
+        return sarvam.TTS(
+            target_language_code="en-IN",
+            model="bulbul:v3",
+            speaker=settings.sarvam_speaker,
+            api_key=settings.sarvam_api_key,
+        )
+    return inference.TTS(
+        model=settings.tts_model,
+        voice=settings.tts_voice,
+        api_key=settings.livekit_api_key,
+        api_secret=settings.livekit_api_secret,
+    )
+
+
 @server.rtc_session(agent_name="august-support")
 async def entrypoint(context: JobContext):
     metadata = json.loads(context.job.metadata or "{}")
@@ -115,17 +193,15 @@ async def entrypoint(context: JobContext):
         raise ValueError("Voice dispatch must include a server-issued support session.")
     session = AgentSession(
         stt=speech_recognizer(),
-        tts=inference.TTS(
-            model=settings.tts_model,
-            voice=settings.tts_voice,
-            api_key=settings.livekit_api_key,
-            api_secret=settings.livekit_api_secret,
-        ),
+        tts=speech_voice(),
         vad=silero.VAD.load(),
         allow_interruptions=True,
     )
     await session.start(room=context.room, agent=SupportVoice(identity, context))
-    await session.say("Hi. Tell me what you need help with.", allow_interruptions=True)
+    greeting = "Hi, I'm August's support assistant. Tell me what you need help with."
+    if settings.sarvam_api_key:
+        greeting += " You can speak in English, Hindi or any Indian language."
+    await session.say(greeting, allow_interruptions=True)
 
 
 if __name__ == "__main__":
