@@ -126,7 +126,7 @@ RULES: list[tuple[str, set[str], str]] = [
             "are you ai",
             "are you real",
         },
-        "I am August's support assistant. I can answer common questions about August. "
+        "I'm Pooja, August's support assistant. I can answer common questions about August. "
         "If I can't solve your problem, I can send it to our support team.",
     ),
     (

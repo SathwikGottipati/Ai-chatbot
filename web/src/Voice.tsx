@@ -12,6 +12,11 @@ import { type Answer, post } from "./api";
 
 const LiveKitVisualizer = lazy(() => import("./LiveKitVisualizer"));
 
+// The user can talk for up to 90 seconds in one go; then the mic turns off.
+const TALK_LIMIT_MS = 90_000;
+// Short pauses for breath still count as one continuous stretch of talking.
+const PAUSE_GRACE_MS = 2_000;
+
 function RestingBars() {
   return (
     <div className="agent-bars resting-bars" aria-hidden="true">
@@ -50,6 +55,10 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
   const starting = useRef(false);
   const muteBusy = useRef(false);
   const [muted, setMuted] = useState(false);
+  const [notice, setNotice] = useState("");
+  const talkTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pauseTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const endedForSilence = useRef(false);
   const room = useRef<import("livekit-client").Room | null>(null);
   const audios = useRef<HTMLMediaElement[]>([]);
   const attempt = useRef(0);
@@ -59,9 +68,16 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
   const answerCallback = useRef(onAnswer);
   answerCallback.current = onAnswer;
 
+  function clearTalkTimers() {
+    clearTimeout(talkTimer.current);
+    clearTimeout(pauseTimer.current);
+    talkTimer.current = undefined;
+  }
+
   function stop() {
     attempt.current += 1;
     clearTimeout(agentTimer.current);
+    clearTalkTimers();
     const previousRoom = room.current;
     room.current = null;
     setActiveRoom(null);
@@ -82,6 +98,7 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
     () => () => {
       attempt.current += 1;
       clearTimeout(agentTimer.current);
+      clearTalkTimers();
       void room.current?.disconnect();
       audios.current.forEach((element) => element.remove());
     },
@@ -92,13 +109,15 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
     if (starting.current || room.current) return;
     starting.current = true;
     setLastAnswer(null);
+    setNotice("");
+    endedForSilence.current = false;
     setState("connecting");
     const currentAttempt = ++attempt.current;
     try {
       const credentials = await post<{ url: string; token: string }>(
         "/voice/token",
       );
-      const { Room, RoomEvent, Track, ParticipantKind } =
+      const { Room, RoomEvent, Track, ParticipantKind, ParticipantEvent } =
         await import("livekit-client");
       if (attempt.current !== currentAttempt) return;
       const connection = new Room({ adaptiveStream: true, dynacast: true });
@@ -151,12 +170,16 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
         },
       );
       connection.on(RoomEvent.ParticipantDisconnected, (participant) => {
-        if (isCurrent() && participant.kind === ParticipantKind.AGENT) {
+        if (!isCurrent() || participant.kind !== ParticipantKind.AGENT) return;
+        stop();
+        if (endedForSilence.current)
+          setNotice(
+            "No voice was heard for 30 seconds, so the call ended. Start again whenever you’re ready.",
+          );
+        else
           onError(
             "The voice assistant disconnected. Start a new call or continue in chat.",
           );
-          stop();
-        }
       });
       connection.on(RoomEvent.Reconnecting, () => {
         transportReady = false;
@@ -170,6 +193,13 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
         RoomEvent.DataReceived,
         (bytes, participant, _kind, topic) => {
           if (!isCurrent()) return;
+          if (
+            topic === "support.end" &&
+            participant?.kind === ParticipantKind.AGENT
+          ) {
+            endedForSilence.current = true;
+            return;
+          }
           if (
             topic !== "support.answer" ||
             participant?.kind !== ParticipantKind.AGENT
@@ -214,6 +244,32 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
       }
       microphoneReady = true;
       setMediaReady(true);
+      connection.localParticipant.on(
+        ParticipantEvent.IsSpeakingChanged,
+        (speaking: boolean) => {
+          if (!isCurrent()) return;
+          if (!speaking) {
+            pauseTimer.current = setTimeout(clearTalkTimers, PAUSE_GRACE_MS);
+            return;
+          }
+          clearTimeout(pauseTimer.current);
+          if (talkTimer.current) return;
+          talkTimer.current = setTimeout(() => {
+            clearTalkTimers();
+            if (!isCurrent()) return;
+            // Turning the mic off ends the turn, so the agent answers what it heard so far.
+            void connection.localParticipant
+              .setMicrophoneEnabled(false)
+              .then(() => {
+                if (!isCurrent()) return;
+                setMuted(true);
+                setNotice(
+                  "You spoke for over 90 seconds, so the mic was turned off. Tap the mic to speak again.",
+                );
+              });
+          }, TALK_LIMIT_MS);
+        },
+      );
       setDeviceId(connection.getActiveDevice("audioinput") || "default");
       starting.current = false;
       void Room.getLocalDevices("audioinput")
@@ -249,7 +305,10 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
     muteBusy.current = true;
     try {
       await connection.localParticipant.setMicrophoneEnabled(muted);
-      if (room.current === connection) setMuted(!muted);
+      if (room.current === connection) {
+        setMuted(!muted);
+        setNotice("");
+      }
     } catch {
       if (room.current === connection)
         onError("Microphone access failed. Check your browser permissions.");
@@ -287,7 +346,7 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
           : muted
             ? "Microphone muted"
             : state === "speaking"
-              ? "August is speaking"
+              ? "Pooja is speaking"
               : state === "thinking"
                 ? "Finding an answer…"
                 : "I’m listening";
@@ -313,17 +372,19 @@ export function Voice({ onAnswer, onError, compact, onChat, onVoice }: Props) {
             </div>
             <h2 role="status">{status}</h2>
             <p className="voice-subtitle">
-              {!inCall
-                ? "A question, a problem, a place to start."
-                : connecting
-                  ? "Getting your voice session ready."
-                  : muted
-                    ? "You can still hear the assistant."
-                    : state === "speaking"
-                      ? "You can interrupt at any time."
-                      : state === "thinking"
-                        ? "Finding an answer."
-                        : "Go ahead. Tell me what you need help with."}
+              {notice
+                ? notice
+                : !inCall
+                  ? "A question, a problem, a place to start."
+                  : connecting
+                    ? "Getting your voice session ready."
+                    : muted
+                      ? "You can still hear the assistant."
+                      : state === "speaking"
+                        ? "You can interrupt at any time."
+                        : state === "thinking"
+                          ? "Finding an answer."
+                          : "Go ahead. Tell me what you need help with."}
             </p>
             {lastAnswer && (
               <button className="voice-caption" onClick={onChat}>

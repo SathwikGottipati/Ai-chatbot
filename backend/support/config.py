@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     # With a Sarvam key, voice uses Sarvam for listening, speaking and translation,
     # so callers can talk in English, Hindi or other Indian languages.
     sarvam_api_key: str = ""
-    sarvam_speaker: str = "priya"
+    sarvam_speaker: str = "pooja"
 
     @property
     def worker_secret(self) -> str:

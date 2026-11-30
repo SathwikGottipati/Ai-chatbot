@@ -300,8 +300,8 @@ function Messenger() {
         {view === "chat" && !draft && (
           <div className="chat" role="log" aria-live="polite">
             <div className="bubble bot">
-              Hi! I’m August’s {aiOn ? "AI assistant" : "support assistant"}.
-              What can I help you with today?
+              Hi! I’m Pooja from August support. What can I help you with
+              today?
             </div>
 
             {messages.length === 0 && !pending && (

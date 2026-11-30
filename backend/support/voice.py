@@ -6,6 +6,7 @@ back and spoken in the caller's language, so switching language mid-call works.
 Ticket creation stays in the review form; voice cannot perform a hidden Jira write.
 """
 
+import asyncio
 import json
 import logging
 
@@ -29,6 +30,9 @@ load_dotenv(".env")
 settings = Settings()
 server = AgentServer()
 logger = logging.getLogger("support.voice")
+
+# End the call when nothing is heard for this long after the agent stops talking.
+SILENCE_TIMEOUT = 30
 
 # Languages Sarvam can speak. Anything else is answered in English.
 SPOKEN_LANGUAGES = {
@@ -196,9 +200,27 @@ async def entrypoint(context: JobContext):
         tts=speech_voice(),
         vad=silero.VAD.load(),
         allow_interruptions=True,
+        user_away_timeout=SILENCE_TIMEOUT,
     )
+
+    async def end_for_silence():
+        # Tell the page first, so it shows "try again" instead of a connection error.
+        await context.room.local_participant.publish_data(b"{}", reliable=True, topic="support.end")
+        goodbye = session.say(
+            "I didn't hear anything, so I'm ending this call. "
+            "Please try again later, or start a new call when you're ready.",
+            allow_interruptions=False,
+        )
+        await goodbye.wait_for_playout()
+        context.shutdown(reason="no speech for 30 seconds")
+
+    @session.on("user_state_changed")
+    def on_user_state(event):
+        if event.new_state == "away":
+            asyncio.create_task(end_for_silence())
+
     await session.start(room=context.room, agent=SupportVoice(identity, context))
-    greeting = "Hi, I'm August's support assistant. Tell me what you need help with."
+    greeting = "Hi, I'm Pooja from August support. Tell me what you need help with."
     if settings.sarvam_api_key:
         greeting += " You can speak in English, Hindi or any Indian language."
     await session.say(greeting, allow_interruptions=True)
